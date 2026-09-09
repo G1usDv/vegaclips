@@ -17,6 +17,7 @@ import {
   Film,
   X,
   LoaderCircle,
+  Trash2,
 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -27,8 +28,27 @@ import {
   SheetClose,
 } from '@/components/ui/sheet';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { VegaSelect } from './vega-select';
-import { demo, supabase, getClips, updateClip, mediaUrl } from '@/lib/backend';
+import {
+  demo,
+  supabase,
+  getClips,
+  updateClip,
+  mediaUrl,
+  deleteClip,
+} from '@/lib/backend';
 import {
   STATUSES,
   CATEGORIES,
@@ -43,9 +63,11 @@ import {
 export default function AdminPanel({
   demoItems,
   onDemoUpdate,
+  onDemoDelete,
 }: {
   demoItems: Clip[];
   onDemoUpdate: (item: Clip) => void;
+  onDemoDelete: (id: string) => void;
 }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [allowed, setAllowed] = useState(demo);
@@ -66,13 +88,18 @@ export default function AdminPanel({
       setChecking(false);
       return;
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setUserId(data.session?.user.id ?? null);
-      setChecking(false);
-    }).catch(() => {
-      setError('Não foi possível conferir seu acesso. Atualize a página para tentar novamente.');
-      setChecking(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        setUserId(data.session?.user.id ?? null);
+        setChecking(false);
+      })
+      .catch(() => {
+        setError(
+          'Não foi possível conferir seu acesso. Atualize a página para tentar novamente.',
+        );
+        setChecking(false);
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setUserId(session?.user.id ?? null);
     });
@@ -146,6 +173,15 @@ export default function AdminPanel({
     setSelected(saved);
     showNotice('Clipe atualizado.');
     return saved;
+  }
+  async function remove(clip: Clip) {
+    if (demo) onDemoDelete(clip.id);
+    else {
+      await deleteClip(clip.id);
+      setItems((list) => list.filter((item) => item.id !== clip.id));
+    }
+    setSelected(null);
+    showNotice('Clipe apagado e espaço liberado.');
   }
   async function copy(text: string) {
     try {
@@ -482,6 +518,7 @@ export default function AdminPanel({
               clip={selected}
               onSave={save}
               onCopy={copy}
+              onDelete={remove}
             />
           )}
         </SheetContent>
@@ -494,10 +531,12 @@ function ClipDetails({
   clip,
   onSave,
   onCopy,
+  onDelete,
 }: {
   clip: Clip;
   onSave: (clip: Clip, patch: Partial<Clip>) => Promise<Clip>;
   onCopy: (text: string) => Promise<void>;
+  onDelete: (clip: Clip) => Promise<void>;
 }) {
   const [notes, setNotes] = useState(clip.notes);
   const [episode, setEpisode] = useState(clip.episode);
@@ -505,6 +544,7 @@ function ClipDetails({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [player, setPlayer] = useState('');
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const source = clip.source_url ? clipLink(clip.source_url) : null;
   async function change(status: Status = clip.status) {
     setBusy(true);
@@ -536,6 +576,17 @@ function ClipDetails({
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      setBusy(false);
+    }
+  }
+  async function remove() {
+    setBusy(true);
+    setError('');
+    try {
+      await onDelete(clip);
+    } catch (e) {
+      setError((e as Error).message);
+      setDeleteOpen(false);
       setBusy(false);
     }
   }
@@ -588,7 +639,11 @@ function ClipDetails({
                 Assistir na {source.platform} <ArrowUpRight size={16} />
               </a>
             ) : (
-              <p>{clip.source_kind === 'file' ? 'O original não está mais disponível.' : 'Clipe de exemplo · sem vídeo real'}</p>
+              <p>
+                {clip.source_kind === 'file'
+                  ? 'O original não está mais disponível.'
+                  : 'Clipe de exemplo · sem vídeo real'}
+              </p>
             )}
             <small>O vídeo só carrega quando você dá o play.</small>
           </>
@@ -698,9 +753,40 @@ function ClipDetails({
       </div>
       <p className="field-help">
         Selecionados e já usados precisam de autorização confirmada. Marcar como
-        usado não apaga o original automaticamente. Arquivos recusados são removidos
-        após 14 dias; os créditos permanecem.
+        usado não apaga o original automaticamente. Arquivos recusados são
+        removidos após 14 dias; os créditos permanecem.
       </p>
+      <div className="delete-clip-row">
+        <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <AlertDialogTrigger
+            render={
+              <Button variant="destructive" disabled={busy}>
+                <Trash2 /> Apagar clipe
+              </Button>
+            }
+          />
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Apagar este clipe?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Isso remove o clipe do painel e apaga o arquivo original, se
+                existir. Não dá para desfazer.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={busy}
+                onClick={() => void remove()}
+              >
+                <Trash2 /> {busy ? 'Apagando…' : 'Apagar definitivamente'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <span>Remove também o arquivo e libera o espaço usado.</span>
+      </div>
     </>
   );
 }

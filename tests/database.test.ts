@@ -47,6 +47,10 @@ test('migration PostgreSQL, RLS, autorização e cotas', async (t) => {
           /permission denied/,
         );
         await assert.rejects(reserve(), /permission denied/);
+        await assert.rejects(
+          db.query('delete from public.clips'),
+          /permission denied/,
+        );
         await db.exec('reset role');
       },
     );

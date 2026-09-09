@@ -25,11 +25,9 @@ export async function api(action: string, payload: unknown, auth = false) {
     headers,
     body: JSON.stringify({ action, payload }),
   });
-  const data = await response
-    .json()
-    .catch(() => ({
-      error: 'Não foi possível ler a resposta. Tente novamente.',
-    }));
+  const data = await response.json().catch(() => ({
+    error: 'Não foi possível ler a resposta. Tente novamente.',
+  }));
   if (!response.ok)
     throw new Error(
       data.error || 'Não foi possível concluir. Tente novamente.',
@@ -83,4 +81,7 @@ export async function updateClip(
 }
 export async function mediaUrl(id: string, download = false): Promise<string> {
   return (await api('media', { id, download }, true)).url;
+}
+export async function deleteClip(id: string): Promise<void> {
+  await api('delete', { id }, true);
 }

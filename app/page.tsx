@@ -83,6 +83,9 @@ export default function App() {
                 items.map((c) => (c.id === item.id ? item : c)),
               )
             }
+            onDemoDelete={(id) =>
+              setDemoItems((items) => items.filter((c) => c.id !== id))
+            }
           />
         </Suspense>
       ) : (

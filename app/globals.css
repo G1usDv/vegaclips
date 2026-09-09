@@ -1317,6 +1317,21 @@ h1 em {
   flex-wrap: wrap;
   gap: 7px;
 }
+.delete-clip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #294353;
+}
+.delete-clip-row > span {
+  color: #829daf;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: right;
+}
 .spin {
   animation: spin 1s linear infinite;
 }
@@ -1438,6 +1453,13 @@ h1 em {
   }
   .detail-media {
     min-height: 190px;
+  }
+  .delete-clip-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .delete-clip-row > span {
+    text-align: left;
   }
   .clip-status small {
     font-size: 12px;

@@ -375,6 +375,60 @@ Deno.serve(async (req: Request) => {
       if (signed.error) throw signed.error;
       return respond({ url: signed.data.signedUrl });
     }
+    if (action === 'delete') {
+      const id = uuid(payload.id);
+      const claimed = await client
+        .from('clips')
+        .update({ cleanup_pending: true })
+        .eq('id', id)
+        .eq('upload_state', 'ready')
+        .eq('cleanup_pending', false)
+        .select('id,object_path')
+        .maybeSingle();
+      if (claimed.error || !claimed.data)
+        throw new RequestError(
+          'Clipe não encontrado ou já está sendo removido.',
+          409,
+        );
+      if (claimed.data.object_path) {
+        const storage = await client.storage
+          .from('clips')
+          .remove([claimed.data.object_path]);
+        if (storage.error) {
+          await client
+            .from('clips')
+            .update({ cleanup_pending: false })
+            .eq('id', id);
+          throw new RequestError(
+            'Não foi possível apagar o arquivo. Tente novamente.',
+            502,
+          );
+        }
+      }
+      const removed = await client
+        .from('clips')
+        .delete()
+        .eq('id', id)
+        .eq('cleanup_pending', true);
+      if (removed.error) {
+        await client
+          .from('clips')
+          .update({
+            object_path: null,
+            reserved_bytes: 0,
+            byte_size: 0,
+            cleanup_pending: false,
+            file_deleted_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', id);
+        throw new RequestError(
+          'O arquivo foi removido, mas o painel não atualizou. Tente apagar o clipe novamente.',
+          409,
+        );
+      }
+      return respond({ id, deleted: true });
+    }
     throw new RequestError('Ação desconhecida.', 404);
   } catch (error) {
     if (error instanceof RequestError)

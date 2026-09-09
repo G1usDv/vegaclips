@@ -10,7 +10,7 @@ O front-end é estático (React + Vite), compatível com GitHub Pages. O Supabas
 - Twitch, YouTube, TikTok e Instagram como origem; até seis redes para os créditos.
 - Criador e remetente separados. Links indicados por terceiros ficam com autorização pendente.
 - MP4 de até 50 MB e 120 segundos, sem recompressão. Originais não passam pelo GitHub.
-- Painel com login, busca, filtros, seleção, anotações, compilado, download privado e créditos para copiar.
+- Painel com login, busca, filtros, seleção, anotações, compilado, download privado, exclusão definitiva com confirmação e créditos para copiar.
 - Demonstração identificada e isolada: nada é enviado, o estado some ao recarregar.
 - Backend, migração SQL, políticas de acesso, validação, cotas transacionais e limpeza agendada.
 
@@ -34,12 +34,12 @@ insert into public.vega_admins(user_id) values ('UUID-DA-CONTA-DA-VEGA');
 3. Crie um widget Cloudflare Turnstile para o hostname do site: `g1usdv.github.io`. Para testar envios reais localmente, autorize também o hostname local.
 4. Nas configurações de segredos das Edge Functions, defina:
 
-| Segredo | Valor |
-| --- | --- |
-| `ALLOWED_ORIGINS` | `https://g1usdv.github.io` (sem caminho ou barra final). Múltiplas origens separadas por vírgula. |
-| `TURNSTILE_SECRET_KEY` | Chave secreta do widget |
-| `RATE_LIMIT_SALT` | Valor aleatório longo, exclusivo do projeto |
-| `CLEANUP_SECRET` | Outro valor aleatório longo, exclusivo da limpeza |
+| Segredo                | Valor                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `ALLOWED_ORIGINS`      | `https://g1usdv.github.io` (sem caminho ou barra final). Múltiplas origens separadas por vírgula. |
+| `TURNSTILE_SECRET_KEY` | Chave secreta do widget                                                                           |
+| `RATE_LIMIT_SALT`      | Valor aleatório longo, exclusivo do projeto                                                       |
+| `CLEANUP_SECRET`       | Outro valor aleatório longo, exclusivo da limpeza                                                 |
 
 O Supabase fornece `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` no ambiente da função. A service_role nunca deve ir para o frontend, repositório, variáveis VITE ou prints.
 
@@ -61,12 +61,12 @@ Use um repositório público no GitHub Free. Em Settings → Pages, selecione Gi
 
 Em Settings → Secrets and variables → Actions → Variables:
 
-| Variável pública | Valor |
-| --- | --- |
-| `VITE_DEMO_MODE` | `true` para apresentação; `false` para receber de verdade |
-| `VITE_SUPABASE_URL` | URL do projeto |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave publicável/anon |
-| `VITE_TURNSTILE_SITE_KEY` | Site key pública |
+| Variável pública                | Valor                                                     |
+| ------------------------------- | --------------------------------------------------------- |
+| `VITE_DEMO_MODE`                | `true` para apresentação; `false` para receber de verdade |
+| `VITE_SUPABASE_URL`             | URL do projeto                                            |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave publicável/anon                                     |
+| `VITE_TURNSTILE_SITE_KEY`       | Site key pública                                          |
 
 Em Secrets, adicione `CLEANUP_SECRET`, igual ao segredo da Edge Function. A limpeza só roda em modo real. Alterar variáveis exige novo build. O workflow publica demonstração por padrão. Um build de produção sem configuração deixa o envio desativado.
 
