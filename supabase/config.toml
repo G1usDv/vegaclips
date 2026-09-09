@@ -1,0 +1,6 @@
+project_id = "vegaclips"
+
+[functions.vega-api]
+verify_jwt = false
+# Public submissions require Turnstile. Admin actions verify the user's JWT
+# using Auth and the admin allowlist inside the handler.

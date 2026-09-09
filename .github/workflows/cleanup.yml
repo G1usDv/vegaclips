@@ -1,0 +1,29 @@
+name: Limpar uploads expirados
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: vars.VITE_DEMO_MODE == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Limpar arquivos recusados e uploads incompletos
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          CLEANUP_SECRET: ${{ secrets.CLEANUP_SECRET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$CLEANUP_SECRET" ]; then
+            echo 'Configure a URL do projeto e o segredo exclusivo de limpeza.'
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 \
+            "$SUPABASE_URL/functions/v1/vega-api" \
+            --header "Authorization: Bearer $CLEANUP_SECRET" \
+            --header 'Content-Type: application/json' \
+            --data '{"action":"cleanup"}'

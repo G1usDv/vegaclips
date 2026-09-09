@@ -1,0 +1,9 @@
+{
+ "extends":"./tsconfig.json",
+ "compilerOptions":{
+  "incremental":false,
+  "paths":{"npm:@supabase/supabase-js@2.112.3":["./node_modules/@supabase/supabase-js"]}
+ },
+ "include":["supabase/functions/**/*.ts","lib/domain.ts","tests/deno-env.d.ts"],
+ "exclude":["node_modules"]
+}
