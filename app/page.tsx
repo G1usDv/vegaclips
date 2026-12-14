@@ -63,72 +63,57 @@ function ChristmasDecor() {
 }
 
 function ChristmasMusic() {
-  const playerRef = useRef<HTMLIFrameElement>(null);
-  const [loaded, setLoaded] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
-  const videoId = 'aAkMkVFwAoo';
-  const send = (func: string, args: unknown[] = []) =>
-    playerRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'command', func, args }),
-      'https://www.youtube.com',
-    );
-  const toggle = () => {
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = 0.12;
+    return () => audioRef.current?.pause();
+  }, []);
+  const toggle = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
     if (playing) {
-      send('pauseVideo');
+      audio.pause();
     } else {
-      send('setVolume', [12]);
-      send('unMute');
-      send('playVideo');
+      audio.volume = 0.12;
+      try {
+        await audio.play();
+      } catch {
+        setPlaying(false);
+      }
     }
-    setPlaying((current) => !current);
   };
   return (
-    <section className="christmas-music-card" aria-label="Música de Natal">
-      <div className="christmas-music-copy">
-        <div className="music-kicker">
-          <Music2 size={14} /> TRILHA DE NATAL
-        </div>
-        <h3>Um som pra entrar no clima</h3>
-        <p>Você dá o play, ele fica baixinho e continua enquanto navega.</p>
-        <button
-          className="music-toggle"
-          type="button"
-          disabled={!loaded}
-          aria-pressed={playing}
-          onClick={toggle}
-        >
-          {playing ? (
-            <Pause size={16} />
-          ) : (
-            <Play size={16} fill="currentColor" />
-          )}
-          {!loaded
-            ? 'Carregando…'
-            : playing
-              ? 'Pausar música'
-              : 'Tocar baixinho'}
-        </button>
-        <a
-          href={`https://youtu.be/${videoId}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Abrir no YouTube <ArrowUpRight size={13} />
-        </a>
-      </div>
-      <iframe
-        ref={playerRef}
-        className="christmas-music-player"
-        src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&loop=1&playlist=${videoId}&controls=0&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`}
-        title="Música da edição de Natal"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        referrerPolicy="strict-origin-when-cross-origin"
-        onLoad={() => {
-          setLoaded(true);
-          send('setVolume', [12]);
-        }}
+    <div className="christmas-music-control">
+      <audio
+        ref={audioRef}
+        src={asset('musica-natal.m4a')}
+        preload="metadata"
+        loop
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
       />
-    </section>
+      <button
+        className={`music-toggle${playing ? ' is-playing' : ''}`}
+        type="button"
+        aria-label={
+          playing ? 'Pausar música de Natal' : 'Tocar música de Natal'
+        }
+        aria-pressed={playing}
+        onClick={() => void toggle()}
+      >
+        <Music2 size={17} />
+        <span>
+          <small>TRILHA DE NATAL</small>
+          <strong>{playing ? 'Tocando baixinho' : 'Ligar música'}</strong>
+        </span>
+        {playing ? (
+          <Pause className="music-action-icon" size={16} />
+        ) : (
+          <Play className="music-action-icon" size={16} fill="currentColor" />
+        )}
+      </button>
+    </div>
   );
 }
 
