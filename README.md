@@ -7,7 +7,7 @@ O front-end é estático (React + Vite), compatível com GitHub Pages. O Supabas
 ## Funcionalidades
 
 - Formulário em duas etapas: link/MP4, contexto, categoria, duração, melhor segundo e créditos.
-- Twitch, YouTube, TikTok e Instagram como origem; até seis redes para os créditos.
+- Twitch, Kick, YouTube, TikTok e Instagram como origem; até seis redes para os créditos.
 - Criador e remetente separados. Links indicados por terceiros ficam com autorização pendente.
 - MP4 de até 50 MB e 120 segundos, sem recompressão. Originais não passam pelo GitHub.
 - Painel com login, busca, filtros, seleção, anotações, compilado, download privado, exclusão definitiva com confirmação e créditos para copiar.

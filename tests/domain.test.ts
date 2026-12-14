@@ -39,7 +39,7 @@ test('rejeita URLs maliciosas e domínios parecidos', () => {
     assert.throws(() => clipLink(url));
   assert.throws(() => safeUrl('data:text/html,test'));
 });
-test('aceita Twitch, Instagram e TikTok, mas não perfis em vez de clipes', () => {
+test('aceita Twitch, Kick, Instagram e TikTok, mas não perfis em vez de clipes', () => {
   assert.equal(
     clipLink('https://www.twitch.tv/test/clip/Abc-123').platform,
     'Twitch',
@@ -56,7 +56,21 @@ test('aceita Twitch, Instagram e TikTok, mas não perfis em vez de clipes', () =
     clipLink('https://www.tiktok.com/@test/video/123456789').platform,
     'TikTok',
   );
+  assert.deepEqual(
+    clipLink(
+      'https://kick.com/reune/clips/clip_01M9V35JTIF5PWM1HZMQD000PJ?share=true',
+    ),
+    {
+      url: 'https://kick.com/reune/clips/clip_01M9V35JTIF5PWM1HZMQD000PJ',
+      platform: 'Kick',
+    },
+  );
   assert.throws(() => clipLink('https://twitch.tv/test'));
+  assert.throws(() => clipLink('https://kick.com/reune'));
+  assert.throws(() => clipLink('https://kick.com/reune/videos/123'));
+  assert.throws(() =>
+    clipLink('https://kick.com.evil.test/reune/clips/clip_01M9V35J'),
+  );
 });
 test('valida duração e melhor segundo, inclusive NaN e limites', () => {
   assert.doesNotThrow(() =>

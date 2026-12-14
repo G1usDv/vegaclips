@@ -104,6 +104,12 @@ export function clipLink(value: string): {
       url: `https://www.twitch.tv${u.pathname.replace(/\/$/, '')}`,
       platform: 'Twitch',
     };
+  const kick = /^\/([\w-]+)\/clips\/(clip_[\w-]+)\/?$/i.exec(u.pathname);
+  if (host === 'kick.com' && kick)
+    return {
+      url: `https://kick.com/${kick[1]}/clips/${kick[2]}`,
+      platform: 'Kick',
+    };
   if (host === 'instagram.com' && /^\/(reel|p|tv)\/[\w-]+\/?$/.test(u.pathname))
     return {
       url: `https://www.instagram.com${u.pathname.replace(/\/$/, '')}/`,
@@ -116,7 +122,7 @@ export function clipLink(value: string): {
   )
     return { url: `https://${host}${u.pathname}`, platform: 'TikTok' };
   throw new Error(
-    'Use um link de clipe da Twitch ou de vídeo do YouTube, TikTok ou Instagram.',
+    'Use um link de clipe da Twitch ou Kick, ou de vídeo do YouTube, TikTok ou Instagram.',
   );
 }
 export function formatTime(seconds: number): string {

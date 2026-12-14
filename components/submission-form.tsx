@@ -294,7 +294,7 @@ export function SubmissionForm({
                   maxLength={500}
                 />
                 <small>
-                  Twitch, YouTube, TikTok ou Instagram. O link mantém a
+                  Twitch, Kick, YouTube, TikTok ou Instagram. O link mantém a
                   qualidade da plataforma de origem.
                 </small>
               </div>
