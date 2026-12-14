@@ -66,8 +66,30 @@ function ChristmasMusic() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = 0.12;
-    return () => audioRef.current?.pause();
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.12;
+    const detach = () => {
+      window.removeEventListener('pointerdown', start, true);
+      window.removeEventListener('keydown', start, true);
+    };
+    const start = () => {
+      audio.volume = 0.12;
+      void audio
+        .play()
+        .then(detach)
+        .catch(() => undefined);
+    };
+    window.addEventListener('pointerdown', start, true);
+    window.addEventListener('keydown', start, true);
+    void audio
+      .play()
+      .then(detach)
+      .catch(() => undefined);
+    return () => {
+      detach();
+      audio.pause();
+    };
   }, []);
   const toggle = async () => {
     const audio = audioRef.current;
