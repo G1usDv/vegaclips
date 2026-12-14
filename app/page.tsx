@@ -5,6 +5,7 @@ import {
   Crosshair,
   Smile,
   Zap,
+  Snowflake,
 } from 'lucide-react';
 import { useState, useEffect, Suspense, lazy } from 'react';
 import { SubmissionForm } from '@/components/submission-form';
@@ -12,12 +13,60 @@ import { demo, configured } from '@/lib/backend';
 import { demoClips } from '@/lib/demo';
 import type { Clip } from '@/lib/domain';
 const AdminPanel = lazy(() => import('@/components/admin-panel'));
+const CHRISTMAS_EDITION = true;
 export const asset = (name: string) =>
   `${import.meta.env.BASE_URL}assets/${name}`;
-export function Brand() {
+
+function SantaHat({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      className={`santa-hat ${className}`}
+      viewBox="0 0 76 62"
+      aria-hidden="true"
+    >
+      <path
+        className="santa-hat-red"
+        d="M14 42C21 23 34 9 50 5c8 8 13 19 14 32L53 43c-7-7-17-11-29-9l-10 8Z"
+      />
+      <path
+        className="santa-hat-fold"
+        d="M50 5c8 8 13 19 14 32l-8 3c-2-11-7-21-15-29l9-6Z"
+      />
+      <rect
+        className="santa-hat-trim"
+        x="8"
+        y="36"
+        width="55"
+        height="15"
+        rx="7.5"
+        transform="rotate(-5 8 36)"
+      />
+      <circle className="santa-hat-pom" cx="64" cy="42" r="9" />
+    </svg>
+  );
+}
+
+function ChristmasDecor() {
+  return (
+    <div className="christmas-decor" aria-hidden="true">
+      <div className="christmas-lights">
+        {Array.from({ length: 18 }, (_, index) => (
+          <i key={index} />
+        ))}
+      </div>
+      <div className="snow-layer snow-layer-back" />
+      <div className="snow-layer snow-layer-front" />
+    </div>
+  );
+}
+
+export function Brand({ christmas = false }: { christmas?: boolean }) {
   return (
     <a className="brand" href="#/">
-      <img src={asset('vega-logo.png')} alt="" />
+      <span className="brand-logo-wrap">
+        <img src={asset('vega-logo.png')} alt="" />
+        {christmas && <SantaHat className="brand-santa-hat" />}
+      </span>
       <span>
         VEGA<span className="brand-accent">CLIPS</span>
         <small>OVERWATCH BRASIL</small>
@@ -42,9 +91,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change);
   }, []);
   return (
-    <div className="site-shell">
+    <div
+      className={`site-shell${CHRISTMAS_EDITION ? ' christmas-edition' : ''}`}
+    >
+      {CHRISTMAS_EDITION && <ChristmasDecor />}
       <header className="topbar">
-        <Brand />
+        <Brand christmas={CHRISTMAS_EDITION} />
         <nav aria-label="Navegação principal">
           <a href="#/" className="nav-active">
             Enviar clipe
@@ -62,6 +114,14 @@ export default function App() {
           Área da Vega <ArrowUpRight size={16} />
         </a>
       </header>
+      {CHRISTMAS_EDITION && (
+        <div className="christmas-ribbon">
+          <Snowflake size={14} />
+          <strong>EDIÇÃO DE NATAL</strong>
+          <span>Seu melhor momento também merece entrar na lista.</span>
+          <Snowflake size={14} />
+        </div>
+      )}
       {demo ? (
         <div className="demo-banner">
           <span className="live-dot" /> Demonstração · explore à vontade, nada é
@@ -95,11 +155,21 @@ export default function App() {
               <div className="eyebrow">
                 <span /> DA COMUNIDADE. PRO CANAL.
               </div>
-              <h1>
-                A próxima
-                <br /> boa história
-                <br /> é <em>o seu clipe.</em>
-              </h1>
+              <div className="hero-title-wrap">
+                {CHRISTMAS_EDITION && (
+                  <>
+                    <div className="christmas-stamp">
+                      <Snowflake size={13} /> ESPECIAL DE NATAL
+                    </div>
+                    <SantaHat className="hero-santa-hat" />
+                  </>
+                )}
+                <h1>
+                  A próxima
+                  <br /> boa história
+                  <br /> é <em>o seu clipe.</em>
+                </h1>
+              </div>
               <p>
                 A jogada absurda. A reação que quebrou a call.
                 <br className="desktop-break" /> Aquele momento que merece um
