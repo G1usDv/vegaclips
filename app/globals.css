@@ -550,11 +550,14 @@ h1 em {
   --christmas-red: #ff4e5e;
   --christmas-green: #2ad47b;
   --christmas-gold: #ffd166;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
   background:
     radial-gradient(circle at 4% 13%, #8e183328 0, transparent 22%),
     radial-gradient(circle at 96% 28%, #0b78322b 0, transparent 24%),
     linear-gradient(180deg, #08121b 0%, var(--background) 40%);
-  box-shadow: 0 0 80px #0008;
+  box-shadow: none;
 }
 .christmas-edition .topbar {
   position: relative;
@@ -774,6 +777,84 @@ h1 em {
     var(--primary) 96px 128px
   );
   box-shadow: 0 2px 10px #0008;
+}
+.christmas-music-card {
+  max-width: 520px;
+  min-height: 224px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 11px;
+  border: 1px solid #506c59;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 0 100%, #0c7d4838, transparent 44%),
+    linear-gradient(135deg, #15252c, #171821);
+  box-shadow: 0 14px 35px #0004;
+}
+.christmas-music-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 5px 8px 9px;
+}
+.music-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--christmas-gold);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+.christmas-music-copy h3 {
+  margin: 10px 0 7px;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.christmas-music-copy p {
+  color: #a8bbc5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.music-toggle {
+  min-height: 37px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 1px solid #47926f;
+  border-radius: 6px;
+  color: #e8fff5;
+  background: linear-gradient(100deg, #12633f, #174d4d);
+  font-size: 12px;
+  font-weight: 700;
+}
+.music-toggle:hover {
+  color: #fff;
+  border-color: #6ecf9d;
+  background: linear-gradient(100deg, #187950, #176063);
+}
+.christmas-music-copy > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  color: #8fb2c6;
+  font-size: 10px;
+}
+.christmas-music-player {
+  width: 210px;
+  height: 200px;
+  align-self: center;
+  border: 0;
+  border-radius: 8px;
+  background: #05090c;
+  box-shadow: 0 6px 22px #0008;
 }
 .christmas-edition .submission-card {
   border-color: #3b6156;
@@ -1007,6 +1088,22 @@ h1 em {
   .christmas-edition .how-grid article > span {
     left: 18px;
     top: 23px;
+  }
+  .christmas-music-card {
+    max-width: none;
+    grid-template-columns: 1fr;
+    margin-top: 24px;
+    padding: 12px;
+  }
+  .christmas-music-copy {
+    padding: 10px 7px 4px;
+  }
+  .music-toggle {
+    margin-top: 15px;
+  }
+  .christmas-music-player {
+    width: 100%;
+    height: 220px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

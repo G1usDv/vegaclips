@@ -6,8 +6,10 @@ import {
   Smile,
   Zap,
   Snowflake,
+  Music2,
+  Pause,
 } from 'lucide-react';
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { SubmissionForm } from '@/components/submission-form';
 import { demo, configured } from '@/lib/backend';
 import { demoClips } from '@/lib/demo';
@@ -57,6 +59,76 @@ function ChristmasDecor() {
       <div className="snow-layer snow-layer-back" />
       <div className="snow-layer snow-layer-front" />
     </div>
+  );
+}
+
+function ChristmasMusic() {
+  const playerRef = useRef<HTMLIFrameElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const videoId = 'aAkMkVFwAoo';
+  const send = (func: string, args: unknown[] = []) =>
+    playerRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      'https://www.youtube.com',
+    );
+  const toggle = () => {
+    if (playing) {
+      send('pauseVideo');
+    } else {
+      send('setVolume', [12]);
+      send('unMute');
+      send('playVideo');
+    }
+    setPlaying((current) => !current);
+  };
+  return (
+    <section className="christmas-music-card" aria-label="Música de Natal">
+      <div className="christmas-music-copy">
+        <div className="music-kicker">
+          <Music2 size={14} /> TRILHA DE NATAL
+        </div>
+        <h3>Um som pra entrar no clima</h3>
+        <p>Você dá o play, ele fica baixinho e continua enquanto navega.</p>
+        <button
+          className="music-toggle"
+          type="button"
+          disabled={!loaded}
+          aria-pressed={playing}
+          onClick={toggle}
+        >
+          {playing ? (
+            <Pause size={16} />
+          ) : (
+            <Play size={16} fill="currentColor" />
+          )}
+          {!loaded
+            ? 'Carregando…'
+            : playing
+              ? 'Pausar música'
+              : 'Tocar baixinho'}
+        </button>
+        <a
+          href={`https://youtu.be/${videoId}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Abrir no YouTube <ArrowUpRight size={13} />
+        </a>
+      </div>
+      <iframe
+        ref={playerRef}
+        className="christmas-music-player"
+        src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&loop=1&playlist=${videoId}&controls=0&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`}
+        title="Música da edição de Natal"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        onLoad={() => {
+          setLoaded(true);
+          send('setVolume', [12]);
+        }}
+      />
+    </section>
   );
 }
 
@@ -201,6 +273,7 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              {CHRISTMAS_EDITION && <ChristmasMusic />}
               <div className="editor-note">
                 <Sparkles size={20} />
                 <p>
